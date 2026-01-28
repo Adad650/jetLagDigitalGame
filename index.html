@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jet Lag SG - Hiders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hider: #22c55e;
+            --hider-soft: rgba(34, 197, 94, 0.15);
+            --gold: #fbbf24;
+            --red: #ef4444;
+            --bg: #09090b;
+            --card: #141414;
+            --border: #2a2a2a;
+            --text: #f5f5f5;
+            --text-dim: #71717a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--hider-soft) 0%, var(--card) 100%);
+            border-bottom: 2px solid var(--hider);
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: var(--hider);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Setup modal (now only budget) */
+        .setup-modal {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            padding: 20px;
+        }
+
+        .setup-modal.hidden { display: none; }
+
+        .setup-box {
+            background: var(--card);
+            border: 2px solid var(--hider);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .setup-box h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .setup-box .subtitle {
+            color: var(--hider);
+            font-size: 0.8rem;
+            margin-bottom: 25px;
+        }
+
+        .setup-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .setup-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .setup-group input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .setup-group input:focus { outline: none; border-color: var(--hider); }
+
+        .setup-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--hider);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Budget */
+        .budget-section {
+            background: var(--card);
+            border: 2px solid var(--hider);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .budget-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: var(--hider);
+            margin-bottom: 15px;
+        }
+
+        .budget-display {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .budget-display.low { color: var(--red); }
+
+        .quick-btns {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .quick-btn {
+            padding: 15px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--red);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .quick-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--red); }
+
+        /* Log */
+        .log-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .log-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .add-btn {
+            padding: 8px 15px;
+            background: var(--hider);
+            border: none;
+            color: #000;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .add-form {
+            display: none;
+            background: var(--bg);
+            border: 1px solid var(--hider);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .add-form.active { display: block; }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .form-row input {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .form-row input:focus { outline: none; border-color: var(--hider); }
+        .form-row input.amount { width: 100px; flex: none; }
+
+        .form-btns { display: flex; gap: 10px; }
+
+        .form-btns button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .form-btns .save { background: var(--hider); color: #000; }
+        .form-btns .cancel { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+
+        .log-list { max-height: 250px; overflow-y: auto; }
+
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .log-entry:last-child { border-bottom: none; }
+        .log-time { color: var(--text-dim); font-size: 0.75rem; width: 55px; }
+        .log-desc { flex: 1; padding: 0 10px; }
+        .log-amount { font-weight: 600; }
+        .log-amount.spend { color: var(--red); }
+        .log-amount.earn { color: var(--hider); }
+
+        .empty-log { text-align: center; padding: 30px; color: var(--text-dim); }
+
+        /* Challenges */
+        .challenges-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .challenge-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .challenge-card.done { opacity: 0.4; }
+
+        .challenge-reward {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            color: var(--gold);
+        }
+
+        .challenge-title { font-weight: 600; font-size: 0.85rem; margin: 3px 0; }
+        .challenge-desc { font-size: 0.7rem; color: var(--text-dim); margin-bottom: 10px; }
+
+        .challenge-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--hider);
+            border: none;
+            color: #000;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .challenge-btn:disabled { background: var(--border); color: var(--text-dim); cursor: default; }
+
+        /* Reset */
+        .reset-section { margin-top: 30px; text-align: center; }
+
+        .reset-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--red);
+            color: var(--red);
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="setup-modal" id="setupModal">
+        <div class="setup-box">
+            <h1>JET LAG SINGAPORE</h1>
+            <div class="subtitle">🏃 HIDERS</div>
+            <div class="setup-group">
+                <label>Starting Budget (SGD)</label>
+                <input type="number" id="setupBudget" value="5" min="1" step="0.5">
+            </div>
+            <button class="setup-btn" onclick="setupGame()">Start Game</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">JET LAG SINGAPORE</div>
+        <div class="role-badge">🏃 HIDERS</div>
+    </header>
+
+    <div class="container">
+        <div class="budget-section">
+            <div class="budget-title">💰 Transit Budget</div>
+            <div class="budget-display" id="budgetDisplay">$5.00</div>
+            <div class="quick-btns">
+                <button class="quick-btn" onclick="spend(0.5)">-$0.50</button>
+                <button class="quick-btn" onclick="spend(1)">-$1.00</button>
+                <button class="quick-btn" onclick="spend(1.5)">-$1.50</button>
+                <button class="quick-btn" onclick="spend(2)">-$2.00</button>
+            </div>
+        </div>
+
+        <div class="log-section">
+            <div class="log-header">
+                <span class="log-title">🚇 Transit Log</span>
+                <button class="add-btn" onclick="toggleForm()">+ Add Entry</button>
+            </div>
+
+            <div class="add-form" id="addForm">
+                <div class="form-row">
+                    <input type="text" id="entryDesc" placeholder="Description">
+                    <input type="number" class="amount" id="entryAmount" placeholder="$" step="0.1">
+                </div>
+                <div class="form-btns">
+                    <button class="cancel" onclick="toggleForm()">Cancel</button>
+                    <button class="save" onclick="saveEntry()">Save</button>
+                </div>
+            </div>
+
+            <div class="log-list" id="logList">
+                <div class="empty-log">No entries yet</div>
+            </div>
+        </div>
+
+        <div class="challenges-section">
+            <div class="log-title">🎯 Earn More Budget</div>
+            <div class="challenges-grid" id="challengesGrid"></div>
+        </div>
+
+        <div class="reset-section">
+            <button class="reset-btn" onclick="fullReset()">🗑️ Reset Game</button>
+        </div>
+    </div>
+
+    <script>
+        // Minimal state (timer removed)
+        let state = {
+            setup: false,
+            budget: 5,
+            transactions: [],
+            completedChallenges: []
+        };
+
+        const STORAGE_KEY = 'jetlagHiders';
+
+        const challenges = [
+            { id: 1, title: 'Double',    desc: 'Walk to a station that connects 2 or more lines',              reward: 2 },
+            { id: 2, title: 'Line Hopper',   desc: 'Walk from one MRT station to another',            reward: 2.5 },
+            { id: 3, title: 'Bus Rider',     desc: 'Take a bus for 1 stop towards the seekers',                reward: 2 },
+            { id: 4, title: 'Underground',   desc: 'Walk through an underground connection of a MRT',  reward: 1.5 },
+            { id: 5, title: 'Nature Stop',   desc: 'Visit a park via walking',       reward: 2 },
+            { id: 6, title: 'Photography', desc: 'Photo with any statue.',           reward: 2.5 },
+            { id: 7, title: 'Art',       desc: 'Take a picture of a unique thing',           reward: 1.5 },
+            { id: 8, title: 'Station Art',   desc: 'Photo art inside an MRT station.',         reward: 1 },
+            { id: 9, title: 'Full Circle',   desc: 'Complete a Circle Line loop.',             reward: 50 },
+            { id: 10, title: 'Island Trip',  desc: 'Travel to Sentosa or Pulau Ubin.',         reward: 75 },
+        ];
+
+        function normalizeState(s) {
+            // Allows old saves (that included timer fields) to still load safely.
+            return {
+                setup: !!s?.setup,
+                budget: (typeof s?.budget === 'number' && !Number.isNaN(s.budget)) ? s.budget : 5,
+                transactions: Array.isArray(s?.transactions) ? s.transactions : [],
+                completedChallenges: Array.isArray(s?.completedChallenges) ? s.completedChallenges : []
+            };
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+
+            try {
+                const parsed = JSON.parse(saved);
+                state = normalizeState(parsed);
+
+                if (state.setup) {
+                    document.getElementById('setupModal').classList.add('hidden');
+                    updateAll();
+                }
+            } catch (e) {
+                // If storage is corrupted, wipe it
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function setupGame() {
+            const budget = parseFloat(document.getElementById('setupBudget').value);
+            if (!budget || budget < 1) { alert('Budget must be at least $1'); return; }
+
+            state.setup = true;
+            state.budget = budget;
+
+            saveState();
+            document.getElementById('setupModal').classList.add('hidden');
+            updateAll();
+        }
+
+        function spend(amount) {
+            if (state.budget < amount) { alert('Not enough budget!'); return; }
+            state.budget -= amount;
+            addLog('Transit', -amount);
+            saveState();
+            updateBudget();
+        }
+
+        function updateBudget() {
+            const d = document.getElementById('budgetDisplay');
+            d.textContent = `$${state.budget.toFixed(2)}`;
+            d.className = state.budget <= 1 ? 'budget-display low' : 'budget-display';
+        }
+
+        function toggleForm() {
+            const f = document.getElementById('addForm');
+            f.classList.toggle('active');
+
+            if (f.classList.contains('active')) {
+                document.getElementById('entryDesc').focus();
+            } else {
+                document.getElementById('entryDesc').value = '';
+                document.getElementById('entryAmount').value = '';
+            }
+        }
+
+        function saveEntry() {
+            const desc = document.getElementById('entryDesc').value.trim();
+            const amount = parseFloat(document.getElementById('entryAmount').value);
+
+            if (!desc) { alert('Enter a description'); return; }
+            if (isNaN(amount) || amount === 0) { alert('Enter an amount'); return; }
+            if (amount < 0 && state.budget < Math.abs(amount)) { alert('Not enough budget!'); return; }
+
+            state.budget += amount;
+            addLog(desc, amount);
+
+            saveState();
+            updateBudget();
+            toggleForm();
+        }
+
+        function addLog(desc, amount) {
+            const time = new Date().toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' });
+            state.transactions.unshift({ time, desc, amount });
+            renderLog();
+        }
+
+        function renderLog() {
+            const list = document.getElementById('logList');
+
+            if (state.transactions.length === 0) {
+                list.innerHTML = '<div class="empty-log">No entries yet</div>';
+                return;
+            }
+
+            list.innerHTML = state.transactions.map(t => {
+                const cls = t.amount < 0 ? 'spend' : (t.amount > 0 ? 'earn' : '');
+                const amt =
+                    t.amount === 0 ? '-' :
+                    (t.amount > 0 ? `+$${t.amount.toFixed(2)}` : `-$${Math.abs(t.amount).toFixed(2)}`);
+
+                return `
+                    <div class="log-entry">
+                        <span class="log-time">${t.time}</span>
+                        <span class="log-desc">${t.desc}</span>
+                        <span class="log-amount ${cls}">${amt}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderChallenges() {
+            document.getElementById('challengesGrid').innerHTML = challenges.map(c => {
+                const done = state.completedChallenges.includes(c.id);
+
+                return `
+                    <div class="challenge-card ${done ? 'done' : ''}">
+                        <div class="challenge-reward">+$${c.reward.toFixed(2)}</div>
+                        <div class="challenge-title">${c.title}</div>
+                        <div class="challenge-desc">${c.desc}</div>
+                        <button class="challenge-btn" onclick="completeChallenge(${c.id})" ${done ? 'disabled' : ''}>
+                            ${done ? '✓ Done' : 'Complete'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeChallenge(id) {
+            const c = challenges.find(x => x.id === id);
+            if (!c || state.completedChallenges.includes(id)) return;
+
+            if (!confirm(`Complete "${c.title}" for +$${c.reward.toFixed(2)}?`)) return;
+
+            state.completedChallenges.push(id);
+            state.budget += c.reward;
+
+            addLog(`🎯 ${c.title}`, c.reward);
+
+            saveState();
+            updateBudget();
+            renderChallenges();
+        }
+
+        function fullReset() {
+            if (!confirm('Reset the entire game?')) return;
+            if (!confirm('Are you sure?')) return;
+
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        function updateAll() {
+            updateBudget();
+            renderLog();
+            renderChallenges();
+        }
+
+        loadState();
+    </script>
+</body>
+</html>
